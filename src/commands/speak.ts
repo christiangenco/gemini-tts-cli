@@ -134,7 +134,7 @@ export function registerSpeakCommand(program: Command) {
     .option("--model <id>", `Model ID (default: ${DEFAULT_MODEL})`)
     .option("--prompt <text>", "Style/delivery instruction (e.g. 'speak warmly like a podcast host')")
     .option("--format <fmt>", `Audio format: LINEAR16, MP3, OGG_OPUS, MULAW, ALAW (default: ${DEFAULT_FORMAT})`)
-    .option("--sample-rate <hz>", `Sample rate in Hz (default: ${DEFAULT_SAMPLE_RATE})`, String(DEFAULT_SAMPLE_RATE))
+    .option("--sample-rate <hz>", "Sample rate in Hz", String(DEFAULT_SAMPLE_RATE))
     .option("--language <code>", "Language code (default: en-US)", "en-US")
     .option("--file <path>", "Read text from file instead of argument")
     .action(

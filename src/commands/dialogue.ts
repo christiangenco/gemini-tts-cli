@@ -162,7 +162,7 @@ export function registerDialogueCommand(program: Command) {
     )
     .option(
       "--sample-rate <hz>",
-      `Sample rate in Hz (default: ${DEFAULT_SAMPLE_RATE})`,
+      "Sample rate in Hz",
       String(DEFAULT_SAMPLE_RATE)
     )
     .option("--language <code>", "Language code (default: en-US)", "en-US")
