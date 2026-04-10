@@ -3,7 +3,7 @@ import { synthesize } from "../api.js";
 import { readFileSync, writeFileSync, unlinkSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 
 const DEFAULT_VOICE = "Kore";
 const DEFAULT_MODEL = "gemini-2.5-flash-tts";
@@ -242,7 +242,7 @@ export function registerSpeakCommand(program: Command) {
             );
             writeFileSync(tmpFile, finalAudio);
             try {
-              execSync(`afplay "${tmpFile}"`, { stdio: "inherit" });
+              execFileSync("afplay", [tmpFile], { stdio: "inherit" });
             } finally {
               try {
                 unlinkSync(tmpFile);
@@ -285,9 +285,10 @@ function concatWithFfmpeg(buffers: Buffer[], format: string): Buffer {
     writeFileSync(listFile, listContent);
 
     const outFile = join(tmpdir(), `gemini-tts-out-${Date.now()}.${ext}`);
-    execSync(
-      `ffmpeg -y -f concat -safe 0 -i "${listFile}" -c copy "${outFile}" 2>/dev/null`,
-      { stdio: "pipe" }
+    execFileSync(
+      "ffmpeg",
+      ["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", outFile],
+      { stdio: ["ignore", "ignore", "ignore"] }
     );
 
     const result = readFileSync(outFile);
