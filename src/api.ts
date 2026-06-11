@@ -1,4 +1,10 @@
-import { getAccessToken, getProject } from "./config.js";
+import {
+  getAccessToken,
+  getAuthMode,
+  getGeminiApiKey,
+  getProject,
+} from "./config.js";
+import { listGeminiVoices, synthesizeViaGeminiApi } from "./gemini-api.js";
 
 const API_BASE = "https://texttospeech.googleapis.com/v1";
 
@@ -37,6 +43,10 @@ export interface SynthesizeResponse {
 export async function synthesize(
   request: SynthesizeRequest
 ): Promise<Buffer> {
+  if (getAuthMode() === "api-key") {
+    return synthesizeViaGeminiApi(request, getGeminiApiKey());
+  }
+
   const token = getAccessToken();
   const project = getProject();
 
@@ -74,6 +84,11 @@ export interface VoiceInfo {
 export async function listVoices(
   languageCode?: string
 ): Promise<VoiceInfo[]> {
+  if (getAuthMode() === "api-key") {
+    // No voices endpoint on the Gemini API — return the documented set
+    return listGeminiVoices();
+  }
+
   const token = getAccessToken();
   const project = getProject();
 

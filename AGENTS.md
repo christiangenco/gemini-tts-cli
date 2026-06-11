@@ -4,7 +4,11 @@ CLI for Google Gemini TTS. Supports single-speaker and multi-speaker podcast-sty
 
 ## Environment
 
-Requires `gcloud` CLI authenticated and `.env` with `GOOGLE_CLOUD_PROJECT=genco-38c28`.
+Auth, either of (both in `.env`):
+
+- `gcloud` CLI authenticated + `GOOGLE_CLOUD_PROJECT=genco-38c28` (preferred)
+- `GEMINI_API_KEY` — used automatically when gcloud auth is unavailable (e.g.
+  expired token). Force a path with `GEMINI_TTS_AUTH=gcloud|api-key`.
 
 ## Commands
 
@@ -67,6 +71,10 @@ Run `gemini-tts-cli voices --gemini` for all 30 available voices.
 | `gemini-2.5-flash-tts` (default) | Fast | Good |
 | `gemini-2.5-flash-lite-tts` | Ultra-fast | Preview |
 | `gemini-2.5-pro-tts` | Slower | Best |
+| `gemini-3.1-flash-tts-preview` | Fast | Good (API-key mode only) |
+
+In `GEMINI_API_KEY` mode, cloud model ids map automatically to their
+`*-preview-tts` equivalents on the Gemini API.
 
 ## Output Formats
 
@@ -76,3 +84,5 @@ Run `gemini-tts-cli voices --gemini` for all 30 available voices.
 
 - Auto-chunks long scripts (4000-byte API limit per request), stitches output seamlessly
 - `prompt` field controls tone/pace/emotion via natural language
+- API-key mode: `--language` is ignored (auto-detected), `voices` returns the
+  fixed set of 30 Gemini voices, and transient API errors are retried with backoff
