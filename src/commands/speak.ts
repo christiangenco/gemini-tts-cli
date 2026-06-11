@@ -1,5 +1,6 @@
 import { Command } from "commander";
 import { synthesize } from "../api.js";
+import pLimit from "p-limit";
 import { readFileSync, writeFileSync, unlinkSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -177,33 +178,35 @@ export function registerSpeakCommand(program: Command) {
             );
           }
 
-          const audioBuffers: Buffer[] = [];
+          const limit = pLimit(12);
 
-          for (let i = 0; i < chunks.length; i++) {
-            if (chunks.length > 1) {
-              process.stderr.write(
-                `  Generating chunk ${i + 1}/${chunks.length} (${Buffer.byteLength(chunks[i], "utf-8")} bytes)...\n`
-              );
-            }
+          const audioBuffers = await Promise.all(
+            chunks.map((chunk, i) =>
+              limit(async () => {
+                if (chunks.length > 1) {
+                  process.stderr.write(
+                    `  Generating chunk ${i + 1}/${chunks.length} (${Buffer.byteLength(chunk, "utf-8")} bytes)...\n`
+                  );
+                }
 
-            const input: Record<string, string> = { text: chunks[i] };
-            if (opts.prompt) input.prompt = opts.prompt;
+                const input: Record<string, string> = { text: chunk };
+                if (opts.prompt) input.prompt = opts.prompt;
 
-            const audioBuffer = await synthesize({
-              input,
-              voice: {
-                languageCode: language,
-                name: voice,
-                modelName: model,
-              },
-              audioConfig: {
-                audioEncoding: format,
-                sampleRateHertz: sampleRate,
-              },
-            });
-
-            audioBuffers.push(audioBuffer);
-          }
+                return synthesize({
+                  input,
+                  voice: {
+                    languageCode: language,
+                    name: voice,
+                    modelName: model,
+                  },
+                  audioConfig: {
+                    audioEncoding: format,
+                    sampleRateHertz: sampleRate,
+                  },
+                });
+              })
+            )
+          );
 
           // Combine chunks if needed
           let finalAudio: Buffer;
